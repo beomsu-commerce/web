@@ -9,6 +9,7 @@ beomsu-commerce의 Next.js(App Router, TypeScript) 화면. API는 [backend](http
 | `/` | 카탈로그 연결 상태 | 필요. 없으면 실패 화면이 뜬다 |
 | `/personalization` | 개인화 홈 | 기본(`stub`)은 필요 없다 |
 | `/personalization/console` | 실험 콘솔 | 기본(`stub`)은 필요 없다 |
+| `/personalization/experiments/{id}` | 실험 상세 | 기본(`stub`)은 필요 없다 |
 | `/shorts` | 숏폼 피드 | 필요 |
 | `/live/{id}` | 라이브 방송 시청 | 필요 |
 
