@@ -14,15 +14,9 @@ Closes #
 
 <!-- 실행한 명령과 결과 수치. 응답 코드만이 아니라 상태 확정까지. 해당하지 않는 줄은 지운다. -->
 
-- [ ] `./gradlew clean test` 통과(commerce·media 테스트 수 적기)
-- [ ] (consumer-app 변경 시) `./gradlew -p commerce/consumer-app build`
-- [ ] (스키마 변경 시) Flyway 마이그레이션 + `integrationTest`의 스키마 대조
-- [ ] (문서 변경 시) `python3 tools/check_doc_links.py` 깨진 링크 0
-- [ ] (측정 시) 이슈에 측정 전 기준을 먼저 적었고 원자료를 `docs/performance/raw/`에 남김
-- [ ] (프론트 변경 시) 실제 API 호출로 화면 동작 확인
+- [ ] `npm run typecheck`, `npm test`, `npm run build` 통과(테스트 수 적기)
+- [ ] (API 연동 변경 시) backend를 띄워 실제 응답으로 화면 동작 확인
 
 ## 남은 위험
 
 <!-- 아직 모르는 것, 이번에 일부러 하지 않은 것, 달라지는 명령·경로. 없으면 "없다". -->
-
-<!-- 마일스톤과 라벨은 오른쪽 칸에서 고른다. 없으면 PR 메타 검사가 실패한다. -->

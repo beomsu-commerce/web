@@ -22,7 +22,7 @@ export default async function HomePage() {
       <div className="grid g3" style={{ marginBottom: 18 }}>
         <Kpi label="데이터 출처" value={API_MODE === 'stub' ? 'STUB' : 'REAL'} desc={API_MODE === 'stub' ? '같은 앱의 /stub 라우트(목 계약)' : 'Spring API'} kind={API_MODE === 'stub' ? 'warn' : 'good'} />
         <Kpi label="상점 카탈로그" value={res.ok ? `${res.data.length} 카테고리` : '연결 실패'} desc={`Spring ${SPRING_API}`} kind={res.ok ? 'good' : 'bad'} />
-        <Kpi label="개인화 백엔드" value="미착수" desc="M7에서 실 API로 전환" />
+        <Kpi label="개인화 홈" value={API_MODE === 'stub' ? '스텁' : '실 API'} desc="API_MODE=real이면 Spring API를 부른다" />
       </div>
 
       {res.ok ? (
@@ -49,13 +49,13 @@ export default async function HomePage() {
             <code>{res.error}</code>
           </p>
           <p className="muted" style={{ marginTop: 12, fontSize: 13 }}>
-            기동: <span className="mono">docker compose up -d</span> 후 <span className="mono">./gradlew -p commerce bootRun</span>
+            backend 저장소에서 기동: <span className="mono">docker compose up -d</span> 후 <span className="mono">./gradlew -p commerce bootRun</span>
           </p>
         </section>
       )}
 
       <p className="muted" style={{ marginTop: 18, fontSize: 12.5 }}>
-        개인화 화면은 백엔드가 아직 없어 <b>스텁 계약</b>으로 돈다. 연동 실패를 보고 싶으면{' '}
+        개인화 화면은 기본으로 <b>스텁 계약</b>을 쓴다. 스텁에서 연동 실패를 보고 싶으면{' '}
         <span className="mono">/personalization?delay=3000</span> 또는 <span className="mono">?fail=503</span> 을 붙여보라.{' '}
         <Badge kind="info">API_MODE={API_MODE}</Badge>
       </p>
