@@ -8,8 +8,8 @@ beomsu-commerce의 Next.js(App Router, TypeScript) 화면. API는 [backend](http
 |---|---|---|
 | `/` | 카탈로그 연결 상태 | 필요. 없으면 실패 화면이 뜬다 |
 | `/personalization` | 개인화 홈 | 기본(`stub`)은 필요 없다 |
-| `/personalization/console` | 실험 콘솔 | 기본(`stub`)은 필요 없다 |
-| `/personalization/experiments/{id}` | 실험 상세 | 기본(`stub`)은 필요 없다 |
+| `/personalization/console` | 실험 콘솔 | 필요 없다 |
+| `/personalization/experiments/{id}` | 실험 상세 | 필요 없다 |
 | `/shorts` | 숏폼 피드 | 필요 |
 | `/live/{id}` | 라이브 방송 시청 | 필요 |
 
@@ -34,10 +34,10 @@ docker compose up -d
 
 ## 데이터 출처 (API_MODE)
 
-| 모드 | 개인화 자원 | 상점 카탈로그 |
+| 모드 | 개인화 홈 | 상점 카탈로그 |
 |---|---|---|
 | `stub`(기본) | 같은 앱의 `/stub/*` 라우트가 **목 계약**을 HTTP로 서빙 | Spring `GET /api/v1/categories` |
-| `real` | 개인화 홈은 Spring `GET /api/v1/personalization/homepage` | 〃 |
+| `real` | Spring `GET /api/v1/personalization/homepage` | 〃 |
 
 ```bash
 API_MODE=real SPRING_API=http://localhost:8080 npm run dev
@@ -45,7 +45,14 @@ API_MODE=real SPRING_API=http://localhost:8080 npm run dev
 
 - 카탈로그, 숏폼, 라이브는 모드와 무관하게 항상 Spring을 쓴다
 - `real`의 개인화 홈은 데모 계정으로 로그인해 토큰을 얻는다. 계정은 `DEMO_USER`, `DEMO_PASSWORD`로 바꾼다
-- `real`에서는 실험 콘솔이 열리지 않는다. backend에 실험 목록 API가 없다([#2](https://github.com/beomsu-commerce/web/issues/2))
+
+## 실험 기록
+
+- 실험 콘솔과 상세는 모드와 무관하게 `fixtures/experiments.json`, `fixtures/exp-*.json`을 읽는다
+- backend에 실험 API가 없다([#2](https://github.com/beomsu-commerce/web/issues/2))
+- 화면의 값은 저장해 둔 측정 기록이다. 실시간 값은 아니다
+- `_mock: true`인 파일(`exp-overload.json`, `exp-trace.json`)은 화면에 예시 값이라고 적는다
+- 과부하 실험은 측정이 끝났지만 상세 화면의 값은 아직 예시다
 
 ## 연동 실패를 일부러 만들어 보기
 
@@ -63,14 +70,14 @@ curl 'localhost:3000/stub/homepage?fail=503'    # 503 실패
 /personalization?fail=503       # 죽은 백엔드
 ```
 
-이 손잡이가 실험 화면(로딩·타임아웃·폴백)과 이어진다. **실 API에는 이런 손잡이가 없다** — 그래서 주입은 stub에서만 동작한다.
+이 손잡이는 개인화 홈에만 있다. 실험 콘솔과 상세는 파일을 읽어서 주입이 없다. **실 API에는 이런 손잡이가 없다** — 그래서 주입은 stub에서만 동작한다.
 
 ## 구조
 
 | 위치 | 무엇 |
 |---|---|
 | `app/globals.css` | 디자인 토큰 + 컴포넌트 클래스 |
-| `components/SiteHeader.tsx` | 헤더·내비·MOCK 배지 |
+| `components/SiteHeader.tsx` | 헤더·내비·데이터 출처 배지 |
 | `components/ui.tsx` | `Badge`·`Kpi`·`MockBadge` |
 | `components/DataTable.tsx` | 모노 숫자 표 |
 | `components/LineChart.tsx` | 인라인 SVG 라인 차트(의존성 0) |
@@ -78,7 +85,7 @@ curl 'localhost:3000/stub/homepage?fail=503'    # 503 실패
 | `lib/contracts.ts` | 계약 타입 — fixture와 실 API가 같은 모양 |
 | `components/ShortsFeed.tsx`, `components/LiveViewer.tsx` | 숏폼 피드, 라이브 시청 |
 | `lib/api.ts` | 데이터 출처 결정(`API_MODE`)·실패를 숨기지 않는 결과 타입 |
-| `lib/fixtures.ts` | 목 계약 파일(`fixtures/`) 로더 |
+| `lib/fixtures.ts` | 목 계약과 실험 기록 파일(`fixtures/`) 로더 |
 | `app/stub/[...path]/route.ts` | 목 계약 스텁(지연·실패 주입) |
 
 ## 왜 스텁을 두는가

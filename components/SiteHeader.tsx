@@ -1,4 +1,4 @@
-import { MockBadge } from './ui';
+import { MockBadge, type DataOrigin } from './ui';
 
 export type NavKey = 'home' | 'personalization' | 'console' | 'shorts';
 
@@ -9,7 +9,8 @@ const ITEMS: { key: NavKey; href: string; label: string }[] = [
   { key: 'shorts', href: '/shorts', label: '숏폼' },
 ];
 
-export function SiteHeader({ active, mock }: { active: NavKey; mock: boolean }) {
+/** `mock`을 주지 않으면 배지를 달지 않는다(자료를 읽지 못한 화면). */
+export function SiteHeader({ active, mock }: { active: NavKey; mock?: DataOrigin }) {
   return (
     <header className="topbar">
       <div className="container topbar-in">
@@ -25,7 +26,7 @@ export function SiteHeader({ active, mock }: { active: NavKey; mock: boolean }) 
           ))}
         </nav>
         <div className="spacer" />
-        <MockBadge mock={mock} />
+        {mock === undefined ? null : <MockBadge mock={mock} />}
       </div>
     </header>
   );

@@ -55,7 +55,7 @@ export default async function HomePage() {
       )}
 
       <p className="muted" style={{ marginTop: 18, fontSize: 12.5 }}>
-        개인화 화면은 기본으로 <b>스텁 계약</b>을 쓴다. 스텁에서 연동 실패를 보고 싶으면{' '}
+        개인화 홈은 기본으로 <b>스텁 계약</b>을 쓴다. 실험 콘솔은 저장해 둔 측정 기록을 읽는다. 스텁에서 연동 실패를 보고 싶으면{' '}
         <span className="mono">/personalization?delay=3000</span> 또는 <span className="mono">?fail=503</span> 을 붙여보라.{' '}
         <Badge kind="info">API_MODE={API_MODE}</Badge>
       </p>

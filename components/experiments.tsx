@@ -8,6 +8,7 @@ import type {
   Conclusion,
   ConsistencyFixture,
   ConstraintsFixture,
+  ExperimentId,
   FreshnessFixture,
   OverloadFixture,
   TraceFixture,
@@ -380,7 +381,7 @@ export function TraceScreen({ d }: { d: TraceFixture }) {
 
 /* ---------------- 레지스트리 ---------------- */
 
-export const EXPERIMENT_SCREENS: Record<string, { title: string; question: string; render: (d: never) => React.ReactNode }> = {
+export const EXPERIMENT_SCREENS: Record<ExperimentId, { title: string; question: string; render: (d: never) => React.ReactNode }> = {
   cache: {
     title: '캐시 값 크기와 압축 임계값',
     question: '캐시는 DB 조회를 없애도 네트워크 비용은 없애지 않는다. 값이 커지면 GET이 tail에서 튄다. 그럼 언제부터 압축이 이득인가.',
