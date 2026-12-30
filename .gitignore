@@ -4,3 +4,6 @@ out/
 next-env.d.ts
 *.tsbuildinfo
 .env*.local
+
+# 개인 메모
+*.local.md
