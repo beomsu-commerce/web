@@ -8,7 +8,7 @@ export const SPRING_API = process.env.SPRING_API ?? 'http://localhost:8080';
 /**
  * 데이터 출처.
  * - `stub`(기본): 같은 앱의 `/stub/*` 라우트가 목 계약을 HTTP로 서빙한다 — 연동 지점을 실제로 통과한다
- * - `real`: Spring API. 개인화 백엔드가 붙는 M7에 켠다
+ * - `real`: Spring API. 실험 목록·상세 API는 backend에 없어 콘솔은 실패 화면이 된다(#2)
  */
 export const API_MODE: 'stub' | 'real' = process.env.API_MODE === 'real' ? 'real' : 'stub';
 export const IS_MOCK = API_MODE === 'stub';
@@ -30,8 +30,7 @@ async function selfOrigin(): Promise<string> {
 /**
  * 경로는 자원 이름으로 받고, 모드에 따라 실제 경로를 고른다.
  *
- * `categories`(상점 카탈로그)는 **이미 실재하는 Spring API**라 항상 Spring을 쓴다. 개인화 자원만
- * 백엔드가 아직 없어 스텁/실 모드를 탄다.
+ * `categories`(상점 카탈로그)는 항상 Spring을 쓴다. 개인화 자원만 스텁/실 모드를 탄다.
  */
 const PATHS = {
   homepage: { stub: '/homepage', real: '/api/v1/personalization/homepage' },
