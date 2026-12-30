@@ -4,9 +4,15 @@ export function Badge({ kind = '', children }: { kind?: BadgeKind; children: Rea
   return <span className={`badge ${kind ? `b-${kind}` : ''}`}>{children}</span>;
 }
 
+/** `true`는 스텁, `false`는 실 API, `record`는 저장된 측정 기록, `example`은 측정하지 않은 예시 값. */
+export type DataOrigin = boolean | 'record' | 'example';
+
 /** 값의 출처를 화면이 스스로 밝힌다 — 목이면 목이라고. */
-export function MockBadge({ mock }: { mock: boolean }) {
-  return <span className={`mock${mock ? '' : ' off'}`}>{mock ? 'MOCK 데이터' : '실데이터'}</span>;
+export function MockBadge({ mock }: { mock: DataOrigin }) {
+  const warn = mock === true || mock === 'example';
+  const label =
+    mock === 'record' ? '저장된 측정 기록' : mock === 'example' ? '예시 값' : mock ? 'MOCK 데이터' : '실데이터';
+  return <span className={`mock${warn ? '' : ' off'}`}>{label}</span>;
 }
 
 export function Kpi({

@@ -1,14 +1,16 @@
 import { headers } from 'next/headers';
-import type { Category, ExperimentSummary, ExperimentsFile, Homepage, ShortsFeedPage } from './contracts';
+import { EXPERIMENT_IDS } from './contracts';
+import type { Category, ExperimentRecord, ExperimentSummary, ExperimentsFile, Homepage, ShortsFeedPage } from './contracts';
+import { readFixture } from './fixtures';
 import { SHORTS_FEED_PATH } from './shortsFeed';
 
 /** 실 API(Spring) 주소. 개발 기본 8080. */
 export const SPRING_API = process.env.SPRING_API ?? 'http://localhost:8080';
 
 /**
- * 데이터 출처.
+ * 개인화 홈의 데이터 출처. 실험 목록·상세는 모드와 무관하게 저장된 기록을 읽는다(아래 `getExperiments`).
  * - `stub`(기본): 같은 앱의 `/stub/*` 라우트가 목 계약을 HTTP로 서빙한다 — 연동 지점을 실제로 통과한다
- * - `real`: Spring API. 실험 목록·상세 API는 backend에 없어 콘솔은 실패 화면이 된다(#2)
+ * - `real`: Spring API
  */
 export const API_MODE: 'stub' | 'real' = process.env.API_MODE === 'real' ? 'real' : 'stub';
 export const IS_MOCK = API_MODE === 'stub';
@@ -27,16 +29,7 @@ async function selfOrigin(): Promise<string> {
   return `${proto}://${host}`;
 }
 
-/**
- * 경로는 자원 이름으로 받고, 모드에 따라 실제 경로를 고른다.
- *
- * `categories`(상점 카탈로그)는 항상 Spring을 쓴다. 개인화 자원만 스텁/실 모드를 탄다.
- */
-const PATHS = {
-  homepage: { stub: '/homepage', real: '/api/v1/personalization/homepage' },
-  experiments: { stub: '/experiments', real: '/api/v1/personalization/experiments' },
-  experiment: { stub: '/experiments/', real: '/api/v1/personalization/experiments/' },
-} as const;
+const HOMEPAGE_PATH = { stub: '/stub/homepage', real: '/api/v1/personalization/homepage' } as const;
 
 async function fetchJson<T>(url: URL, headers?: Record<string, string>): Promise<Result<T>> {
   try {
@@ -77,17 +70,11 @@ async function demoToken(): Promise<Result<string>> {
   }
 }
 
-async function getJson<T>(resource: keyof typeof PATHS, suffix = '', inj: Injection = {}): Promise<Result<T>> {
-  const base = API_MODE === 'stub' ? `${await selfOrigin()}/stub` : SPRING_API;
-  const url = new URL(base + PATHS[resource][API_MODE] + suffix);
-
-  // 주입은 stub에서만 의미가 있다 — 실 백엔드에는 이런 손잡이가 없다.
-  if (API_MODE === 'stub') {
-    if (inj.delay) url.searchParams.set('delay', String(inj.delay));
-    if (inj.fail) url.searchParams.set('fail', String(inj.fail));
-  }
-
-  return fetchJson<T>(url);
+async function getStubHomepage(inj: Injection): Promise<Result<Homepage>> {
+  const url = new URL(`${await selfOrigin()}${HOMEPAGE_PATH.stub}`);
+  if (inj.delay) url.searchParams.set('delay', String(inj.delay));
+  if (inj.fail) url.searchParams.set('fail', String(inj.fail));
+  return fetchJson<Homepage>(url);
 }
 
 /** 상점 카탈로그 — 실재하는 Spring API. */
@@ -110,17 +97,47 @@ export function getShortsFeed(params: { cursor?: number; size?: number } = {}): 
 /**
  * 개인화 홈 — 실 API는 **인증이 필요하다**. 그래서 스텁과 경로가 다르다(토큰을 얻어 실어 보낸다).
  */
-export async function getHomepage(inj?: Injection): Promise<Result<Homepage>> {
-  if (API_MODE === 'stub') return getJson<Homepage>('homepage', '', inj);
+export async function getHomepage(inj: Injection = {}): Promise<Result<Homepage>> {
+  // 주입은 stub에서만 의미가 있다. 실 백엔드에는 이런 손잡이가 없다.
+  if (API_MODE === 'stub') return getStubHomepage(inj);
   const token = await demoToken();
   if (!token.ok) return token;
-  return fetchJson<Homepage>(new URL(`${SPRING_API}${PATHS.homepage.real}`),
+  return fetchJson<Homepage>(new URL(`${SPRING_API}${HOMEPAGE_PATH.real}`),
     { Authorization: `Bearer ${token.data}` });
 }
 
-export const getExperiments = (inj?: Injection) => getJson<ExperimentsFile>('experiments', '', inj);
-export const getExperiment = (id: string, inj?: Injection) =>
-  getJson<Record<string, unknown>>('experiment', id, inj);
+/** 저장된 기록을 읽은 결과. `file`은 저장소 기준 상대 경로다(서버의 절대 경로는 화면에 내보내지 않는다). */
+export type RecordResult<T> = { ok: true; data: T } | { ok: false; file: string; error: string };
+
+async function readRecord<T>(name: string, isValid: (data: unknown) => boolean): Promise<RecordResult<T>> {
+  const file = `fixtures/${name}.json`;
+  try {
+    const data = await readFixture<unknown>(name);
+    if (!isValid(data)) return { ok: false, file, error: '파일 내용의 형식이 다르다' };
+    return { ok: true, data: data as T };
+  } catch (e) {
+    // fs 오류 메시지에는 절대 경로가 들어 있어 그대로 넘기지 않는다.
+    console.error(`${file} 읽기 실패`, e);
+    const code = (e as NodeJS.ErrnoException).code;
+    const error =
+      e instanceof SyntaxError ? 'JSON 형식이 깨졌다' : code === 'ENOENT' ? '파일이 없다' : '파일을 읽지 못했다';
+    return { ok: false, file, error };
+  }
+}
+
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/** 실험 목록. backend에 이 API가 없어 모드와 무관하게 저장된 기록을 읽는다(#2). */
+export const getExperiments = () =>
+  readRecord<ExperimentsFile>('experiments', (d) => isObject(d) && Array.isArray(d.experiments));
+
+/** 실험 상세. id는 URL에서 오므로 정해진 목록에 있는 것만 파일 이름으로 쓴다. */
+export async function getExperiment(id: string): Promise<RecordResult<ExperimentRecord>> {
+  if (!(EXPERIMENT_IDS as readonly string[]).includes(id)) {
+    return { ok: false, file: 'fixtures', error: '없는 실험 id' };
+  }
+  return readRecord<ExperimentRecord>(`exp-${id}`, isObject);
+}
 
 export function experimentPath(id: string) {
   return `/personalization/experiments/${id}`;

@@ -106,6 +106,13 @@ export type ExperimentSummary = {
 
 export type ExperimentsFile = { _mock?: boolean; experiments: ExperimentSummary[] };
 
+/** 상세 화면이 있는 실험. `fixtures/exp-{id}.json`을 읽는다. */
+export const EXPERIMENT_IDS = ['cache', 'freshness', 'consistency', 'overload', 'constraints', 'budget', 'trace'] as const;
+export type ExperimentId = (typeof EXPERIMENT_IDS)[number];
+
+/** 상세 자료의 공통 표시. `_mock`이면 측정 기록이 아닌 예시 값이다. */
+export type ExperimentRecord = { _mock?: boolean; _source?: string } & Record<string, unknown>;
+
 export type Conclusion = { statement: string; tradeoff: string; openQuestion: string };
 
 export type Points = { name: string; cls?: string; points: [number, number][] };

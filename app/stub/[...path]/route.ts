@@ -28,13 +28,9 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ path: strin
   const fixture =
     name === 'homepage'
       ? 'homepage'
-      : name === 'experiments'
-        ? 'experiments'
-        : name.startsWith('experiments/')
-          ? `exp-${name.slice('experiments/'.length)}`
-          : name === 'categories'
-            ? 'categories'
-            : null;
+      : name === 'categories'
+        ? 'categories'
+        : null;
 
   if (!fixture) {
     return NextResponse.json({ error: `unknown stub path: ${name}` }, { status: 404 });

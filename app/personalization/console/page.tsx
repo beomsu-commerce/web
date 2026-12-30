@@ -1,6 +1,6 @@
 import { SiteHeader } from '@/components/SiteHeader';
 import { Badge } from '@/components/ui';
-import { API_MODE, experimentPath, getExperiments } from '@/lib/api';
+import { experimentPath, getExperiments } from '@/lib/api';
 import type { ExperimentStatus } from '@/lib/contracts';
 
 export const dynamic = 'force-dynamic';
@@ -12,33 +12,26 @@ const STATUS_LABEL: Record<ExperimentStatus, { label: string; kind: 'ok' | 'warn
   done: { label: '측정 완료', kind: 'ok' },
 };
 
-export default async function ConsolePage({ searchParams }: { searchParams: Promise<{ delay?: string; fail?: string }> }) {
-  const sp = await searchParams;
-  const inj = { delay: sp.delay ? Number(sp.delay) : undefined, fail: sp.fail ? Number(sp.fail) : undefined };
-  const res = await getExperiments(inj);
-  const injected = Boolean(inj.delay || inj.fail);
+export default async function ConsolePage() {
+  const res = await getExperiments();
 
   return (
     <>
-      <SiteHeader active="console" mock={API_MODE === 'stub'} />
+      <SiteHeader active="console" mock={res.ok ? 'record' : undefined} />
 
       <div className="head">
         <h1>실험 콘솔</h1>
         <p>
           이 프로젝트의 본체는 모델이 아니라 <b>측정</b>이다. 각 실험은 “무엇을 더 보장하면 무엇을 얼마나 지불하는가”를
-          숫자로 남긴다.{' '}
-          {injected ? (
-            <Badge kind="warn">
-              주입됨 — {inj.delay ? `delay=${inj.delay}ms` : ''} {inj.fail ? `fail=${inj.fail}` : ''}
-            </Badge>
-          ) : null}
+          숫자로 남긴다.
         </p>
+        <p>저장해 둔 측정 기록을 보여준다. 실시간 값은 아니다.</p>
       </div>
 
       {!res.ok ? (
         <section className="fail">
-          <h2 style={{ fontSize: 16 }}>실험 목록을 받지 못했습니다</h2>
-          <p className="mono" style={{ fontSize: 12.5, margin: '10px 0 0' }}>GET {res.url}</p>
+          <h2 style={{ fontSize: 16 }}>실험 목록을 읽지 못했습니다</h2>
+          <p className="mono" style={{ fontSize: 12.5, margin: '10px 0 0' }}>파일 {res.file}</p>
           <p style={{ margin: '6px 0 0' }}>
             <code>{res.error}</code>
           </p>
